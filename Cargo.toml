@@ -8,7 +8,7 @@ license = "MIT"
 keywords = ["duration"]
 categories = ["date-and-time"]
 exclude = ["coverage/**/*"]
-version = "0.5.3"
+version = "0.5.4"
 authors = [
     "Ronni Skansing <rskansing@gmail.com>",
     "Martin Davy <mjdavy@hotmail.com>",
@@ -37,6 +37,7 @@ unsafe_code = "forbid"
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 cargo = { level = "deny", priority = -1 }
+unchecked_time_subtraction = "allow"
 
 
 # testing and doc'ing
