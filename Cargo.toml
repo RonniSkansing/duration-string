@@ -1,6 +1,6 @@
 [package]
 name = "duration-string"
-description = "String to duration and vice-versa lib. Format is [0-9]+(ns|us|ms|[smhdwy]) such as 100ms, 1s, 2h, 1y"
+description = "String to duration and vice-versa lib. Format is [0-9]+(ns|us|µs|μs|ms|[smhdwy]) such as 100ms, 1s, 2h, 1y"
 documentation = "https://docs.rs/duration-string"
 readme = "README.md"
 repository = "https://github.com/Ronniskansing/duration-string"

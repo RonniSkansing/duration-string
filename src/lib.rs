@@ -7,7 +7,10 @@
 //!
 //! Takes a `Duration` and converts it into `String`.
 //!
-//! The `String` format is a multiply of `[0-9]+(ns|us|ms|[smhdwy])`
+//! The `String` format is a multiply of `[0-9]+(ns|us|µs|μs|ms|[smhdwy])`
+//!
+//! Microseconds accept `us`, `µs` (micro sign), or `μs` (Greek mu). Display uses `us` by default.
+//! Use `format!("{duration:#}")` to display microseconds with the micro sign instead.
 //!
 //! ## Example
 //!
@@ -120,7 +123,7 @@ impl std::fmt::Display for Error {
         match self {
             Self::Format => write!(
                 f,
-                "missing time duration format, must be multiples of `[0-9]+(ns|us|ms|[smhdwy])`"
+                "missing time duration format, must be multiples of `[0-9]+(ns|us|µs|μs|ms|[smhdwy])`"
             ),
             Self::Overflow => write!(f, "number is too large to fit in target type"),
             Self::ParseInt(err) => write!(f, "{err}"),
@@ -161,6 +164,11 @@ impl DurationString {
 impl std::fmt::Display for DurationString {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s: String = (*self).into();
+        if f.alternate() {
+            if let Some(micros) = s.strip_suffix("us") {
+                return write!(f, "{micros}µs");
+            }
+        }
         write!(f, "{s}")
     }
 }
@@ -252,7 +260,8 @@ impl FromStr for DurationString {
             };
             let period_duration = match format.iter().collect::<String>().as_ref() {
                 "ns" => Ok(Duration::from_nanos(period)),
-                "us" => Ok(Duration::from_micros(period)),
+                // Accept both the micro sign and the Greek small letter mu.
+                "us" | "µs" | "\u{03bc}s" => Ok(Duration::from_micros(period)),
                 "ms" => Ok(Duration::from_millis(period)),
                 "s" => Ok(Duration::from_secs(period)),
                 "m" => multiply_period(MINUTE_IN_SECONDS),
@@ -593,6 +602,25 @@ mod tests {
     #[test]
     fn test_from_string_us() {
         test_parse_string("100us", Duration::from_micros(100));
+    }
+
+    #[test]
+    fn microsecond_symbol() {
+        test_parse_string("100µs", Duration::from_micros(100));
+        test_parse_string("1ms 100µs", Duration::from_micros(1100));
+        test_parse_string("100\u{03bc}s", Duration::from_micros(100));
+    }
+
+    #[test]
+    fn alternate_microsecond_display() {
+        let duration = DurationString::new(Duration::from_micros(100));
+        assert_eq!(duration.to_string(), "100us");
+        assert_eq!(String::from(duration), "100us");
+        assert_eq!(format!("{duration:#}"), "100µs");
+        assert_eq!(
+            format!("{:#}", DurationString::new(Duration::from_millis(1))),
+            "1ms"
+        );
     }
 
     #[test]
