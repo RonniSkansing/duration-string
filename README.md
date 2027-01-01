@@ -11,7 +11,10 @@ Takes a `String` such as `100ms`, `2s`, `5m 30s`, `1h10m` and converts it into a
 
 Takes a `Duration` and converts it into `String`.
 
-The `String` format is a multiply of `[0-9]+(ns|us|ms|[smhdwy])`
+The `String` format is a multiply of `[0-9]+(ns|us|µs|μs|ms|[smhdwy])`
+
+Microseconds accept `us`, `µs` (micro sign), or `μs` (Greek mu). Display uses `us` by default.
+Use `format!("{duration:#}")` to display microseconds with the micro sign instead.
 
 ## Example
 
